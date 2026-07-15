@@ -31,10 +31,34 @@ class SessionResponse(BaseModel):
     session_id: UUID
     created_at: datetime
     updated_at: datetime
-    document_count: int
-    message_count: int
+    document_count: int = 0
+    message_count: int = 0
+    
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]):
+        """Create SessionResponse from dict with proper datetime conversion"""
+        created_at = data.get('created_at')
+        updated_at = data.get('updated_at')
+        
+        # Convert string to datetime if needed
+        if isinstance(created_at, str):
+            created_at = datetime.fromisoformat(created_at)
+        if isinstance(updated_at, str):
+            updated_at = datetime.fromisoformat(updated_at)
+        
+        return cls(
+            session_id=UUID(data['session_id']),
+            created_at=created_at,
+            updated_at=updated_at,
+            document_count=data.get('document_count', 0),
+            message_count=data.get('message_count', 0)
+        )
 
 class SessionHistory(BaseModel):
     session_id: UUID
     messages: List[ChatMessage]
     documents: List[str]
+    
+    
+    
