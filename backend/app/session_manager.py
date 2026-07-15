@@ -14,9 +14,7 @@ def safe_parse_datetime(value):
         try:
             return datetime.fromisoformat(value)
         except ValueError:
-            # Try other formats if needed
-            from dateutil import parser
-            return parser.parse(value)
+            return value
     return value
 
 class SessionManager:
@@ -81,7 +79,12 @@ class SessionManager:
                 self.active_sessions[session_id] = self.active_sessions[session_id][-20:]
     
     def get_history(self, session_id: UUID, limit: int = 50) -> List[Dict[str, Any]]:
-        return DatabaseManager.get_session_history(session_id, limit)
+        history = DatabaseManager.get_session_history(session_id, limit)
+        # ✅ Ensure timestamps are properly formatted
+        for msg in history:
+            if msg.get('timestamp') and hasattr(msg['timestamp'], 'isoformat'):
+                msg['timestamp'] = msg['timestamp'].isoformat()
+        return history
     
     def get_summary(self, session_id: UUID) -> str:
         history = self.get_history(session_id, limit=20)

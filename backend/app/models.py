@@ -9,10 +9,29 @@ class DocumentUpload(BaseModel):
     upload_time: datetime = Field(default_factory=datetime.now)
 
 class ChatMessage(BaseModel):
-    role: str  # 'user' or 'assistant'
+    role: str
     content: str
-    timestamp: datetime = Field(default_factory=datetime.now)
+    timestamp: Optional[datetime] = None
     sources: Optional[List[Dict[str, Any]]] = None
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]):
+        """Create ChatMessage from dict with proper datetime conversion"""
+        timestamp = data.get('timestamp')
+        if isinstance(timestamp, str):
+            try:
+                timestamp = datetime.fromisoformat(timestamp)
+            except ValueError:
+                timestamp = None
+        elif not isinstance(timestamp, datetime):
+            timestamp = None
+            
+        return cls(
+            role=data['role'],
+            content=data['content'],
+            timestamp=timestamp,
+            sources=data.get('sources')
+        )
 
 class ChatRequest(BaseModel):
     session_id: UUID

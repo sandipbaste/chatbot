@@ -5,7 +5,7 @@ import sys
 def test_chat():
     """Test chat with debug info"""
     
-    BASE_URL = "http://localhost:8000"
+    BASE_URL = "https://chatbot-b-x7il.onrender.com"
     SESSION_ID = "d587dafc-8cfa-4139-92b8-0d73baa5aaa8"
     
     print("🔍 Testing Chat API...")

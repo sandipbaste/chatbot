@@ -219,9 +219,14 @@ class DatabaseManager:
             history = []
             for row in rows:
                 msg = dict(row)
-                if msg['sources']:
+                
+                # ✅ Convert datetime to string if needed
+                if msg.get('timestamp') and hasattr(msg['timestamp'], 'isoformat'):
+                    msg['timestamp'] = msg['timestamp'].isoformat()
+                
+                if msg.get('sources'):
                     try:
-                        msg['sources'] = json.loads(msg['sources'])
+                        msg['sources'] = json.loads(msg['sources']) if isinstance(msg['sources'], str) else msg['sources']
                     except:
                         msg['sources'] = None
                 history.append(msg)

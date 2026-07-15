@@ -15,9 +15,19 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 # LangChain imports
-from langchain_community.document_loaders import PyPDFLoader, TextLoader, Docx2txtLoader
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import PromptTemplate
+
+# ✅ Try to import docx2txt
+try:
+    from langchain_community.document_loaders import Docx2txtLoader
+    logger.info("✅ Docx2txtLoader imported successfully")
+except ImportError:
+    logger.warning("⚠️ Docx2txtLoader not found, installing...")
+    import subprocess
+    subprocess.check_call(['pip', 'install', 'docx2txt'])
+    from langchain_community.document_loaders import Docx2txtLoader
 
 # Google Gemini imports
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -79,7 +89,7 @@ class RAGEngine:
         )
         
         self.vector_stores = {}
-        self.embedding_dim = None  # ✅ Store embedding dimension
+        self.embedding_dim = None
         
         self.prompt_template = PromptTemplate(
             template="""You are a helpful AI assistant. You can answer general questions AND questions about the provided documents.
@@ -105,22 +115,19 @@ YOUR ANSWER: """,
         logger.info("✅ RAG Engine initialized successfully!")
     
     def _get_embedding_dimension(self):
-        """Get embedding dimension dynamically"""
         if self.embedding_dim is None:
             test_vector = self.embeddings.embed_query("test")
             self.embedding_dim = len(test_vector)
             logger.info(f"📊 Embedding dimension: {self.embedding_dim}")
         return self.embedding_dim
     
-    
     def _get_vector_store(self, session_id: UUID):
-        """Get or create vector store for session"""
         if session_id in self.vector_stores:
             return self.vector_stores[session_id]
         
         if self.use_qdrant:
             try:
-                from langchain_qdrant import QdrantVectorStore  # ✅ Updated import
+                from langchain_qdrant import Qdrant
                 from qdrant_client import QdrantClient
                 from qdrant_client.http.models import Distance, VectorParams
                 
@@ -133,16 +140,11 @@ YOUR ANSWER: """,
                 )
                 
                 embedding_dim = self._get_embedding_dimension()
-                logger.info(f"📊 Using embedding dimension: {embedding_dim}")
                 
-                # Check if collection exists
                 try:
                     collection_info = client.get_collection(collection_name)
                     current_dim = collection_info.config.params.vectors.size
-                    logger.info(f"📊 Existing collection dim: {current_dim}")
-                    
                     if current_dim != embedding_dim:
-                        logger.warning(f"⚠️ Dimension mismatch! Deleting old collection...")
                         client.delete_collection(collection_name)
                         client.create_collection(
                             collection_name=collection_name,
@@ -151,9 +153,7 @@ YOUR ANSWER: """,
                                 distance=Distance.COSINE
                             )
                         )
-                        logger.info(f"✅ Created new collection with dimension {embedding_dim}")
                 except Exception:
-                    logger.info(f"Creating new collection with dimension {embedding_dim}")
                     client.create_collection(
                         collection_name=collection_name,
                         vectors_config=VectorParams(
@@ -161,13 +161,11 @@ YOUR ANSWER: """,
                             distance=Distance.COSINE
                         )
                     )
-                    logger.info(f"✅ Created collection with dimension {embedding_dim}")
                 
-                # ✅ Use QdrantVectorStore (newer version)
-                vector_store = QdrantVectorStore(
+                vector_store = Qdrant(
                     client=client,
                     collection_name=collection_name,
-                    embedding=self.embeddings,  # ✅ Note: embedding (singular)
+                    embeddings=self.embeddings,
                 )
                 self.vector_stores[session_id] = vector_store
                 logger.info(f"✅ Qdrant collection ready: {collection_name}")
@@ -177,7 +175,6 @@ YOUR ANSWER: """,
                 self.use_qdrant = False
                 return self._get_vector_store(session_id)
         else:
-            # ChromaDB fallback
             from langchain_community.vectorstores import Chroma
             persist_dir = f"./chroma_db/{session_id}"
             os.makedirs(persist_dir, exist_ok=True)
@@ -190,7 +187,6 @@ YOUR ANSWER: """,
             logger.info(f"✅ ChromaDB ready at {persist_dir}")
             return vector_store
     
-    
     def process_document(self, file_content: bytes, filename: str, session_id: UUID) -> str:
         """Process uploaded document and add to vector store"""
         logger.info(f"📄 Processing document: {filename}")
@@ -200,34 +196,54 @@ YOUR ANSWER: """,
             tmp_path = tmp_file.name
         
         try:
-            if filename.endswith('.pdf'):
+            # ✅ Load document based on file type - Support all formats
+            file_ext = Path(filename).suffix.lower()
+            logger.info(f"📂 File extension: {file_ext}")
+            
+            if file_ext == '.pdf':
+                logger.info("📄 Loading PDF...")
                 loader = PyPDFLoader(tmp_path)
-            elif filename.endswith('.docx'):
-                loader = Docx2txtLoader(tmp_path)
-            elif filename.endswith('.txt'):
+            elif file_ext == '.docx':
+                logger.info("📄 Loading DOCX...")
+                try:
+                    loader = Docx2txtLoader(tmp_path)
+                except Exception as e:
+                    logger.error(f"❌ Docx2txtLoader failed: {e}")
+                    # Fallback to python-docx
+                    from langchain_community.document_loaders import UnstructuredWordDocumentLoader
+                    loader = UnstructuredWordDocumentLoader(tmp_path)
+            elif file_ext == '.txt':
+                logger.info("📄 Loading TXT...")
                 loader = TextLoader(tmp_path)
+            elif file_ext == '.doc':
+                logger.info("📄 Loading DOC (old format)...")
+                try:
+                    from langchain_community.document_loaders import UnstructuredWordDocumentLoader
+                    loader = UnstructuredWordDocumentLoader(tmp_path)
+                except ImportError:
+                    raise ValueError("UnstructuredWordDocumentLoader not available. Please install: pip install unstructured")
             else:
-                raise ValueError(f"Unsupported file type: {filename}")
+                raise ValueError(f"Unsupported file type: {filename}. Please upload PDF, DOCX, DOC, or TXT files.")
             
             documents = loader.load()
-            logger.info(f"✅ Loaded {len(documents)} pages")
+            logger.info(f"✅ Loaded {len(documents)} pages/documents")
             
+            # Split into chunks
             chunks = self.text_splitter.split_documents(documents)
             logger.info(f"✅ Split into {len(chunks)} chunks")
             
             for chunk in chunks:
                 chunk.metadata["source"] = filename
                 chunk.metadata["session_id"] = str(session_id)
+                chunk.metadata["file_type"] = file_ext
             
-            # ✅ Get vector store (will create with correct dimension)
             vector_store = self._get_vector_store(session_id)
             
-            # ✅ Add with retry logic
+            # Add with retry logic
             max_retries = 3
             for attempt in range(max_retries):
                 try:
                     if self.use_qdrant and hasattr(vector_store, 'add_documents'):
-                        # Batch processing for Qdrant
                         batch_size = 20
                         for i in range(0, len(chunks), batch_size):
                             batch = chunks[i:i+batch_size]
@@ -277,7 +293,8 @@ YOUR ANSWER: """,
                             sources.append({
                                 "source": doc.metadata.get("source", "Unknown"),
                                 "content": doc.page_content[:200] + "...",
-                                "page": doc.metadata.get("page", 1)
+                                "page": doc.metadata.get("page", 1),
+                                "file_type": doc.metadata.get("file_type", "Unknown")
                             })
                         logger.info(f"📄 Found {len(docs)} relevant documents")
             except Exception as e:

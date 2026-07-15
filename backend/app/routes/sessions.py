@@ -1,13 +1,26 @@
 from fastapi import APIRouter, HTTPException
 from uuid import UUID
 from typing import List
-from app.models import SessionResponse, SessionHistory, ChatMessage, SessionCreate
+from datetime import datetime
+from app.models import SessionResponse, SessionHistory, ChatMessage
 from app.session_manager import SessionManager
 from app.database import DatabaseManager
-from datetime import datetime
 
 router = APIRouter()
 session_manager = SessionManager()
+
+def safe_parse_datetime(value):
+    """Safely parse datetime from string or return as is"""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            return value
+    return value
 
 @router.get("/sessions", response_model=List[SessionResponse])
 async def get_sessions():
@@ -32,15 +45,26 @@ async def get_session_history(session_id: UUID):
     history = session_manager.get_history(session_id)
     documents = DatabaseManager.get_session_documents(session_id)
     
-    messages = [
-        ChatMessage(
-            role=msg['role'],
-            content=msg['content'],
-            timestamp=datetime.fromisoformat(msg['timestamp']),
-            sources=msg.get('sources')
+    # ✅ Fix: Handle datetime objects properly
+    messages = []
+    for msg in history:
+        timestamp = msg.get('timestamp')
+        # If timestamp is datetime object, keep as is
+        # If it's string, parse it
+        if isinstance(timestamp, str):
+            try:
+                timestamp = datetime.fromisoformat(timestamp)
+            except ValueError:
+                timestamp = timestamp
+        
+        messages.append(
+            ChatMessage(
+                role=msg['role'],
+                content=msg['content'],
+                timestamp=timestamp,
+                sources=msg.get('sources')
+            )
         )
-        for msg in history
-    ]
     
     return SessionHistory(
         session_id=session_id,

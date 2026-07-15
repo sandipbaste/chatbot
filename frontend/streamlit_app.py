@@ -7,7 +7,8 @@ from datetime import datetime
 import time
 
 # API Base URL
-API_BASE_URL = "http://localhost:8000"
+API_BASE_URL = "https://chatbot-b-x7il.onrender.com"
+# API_BASE_URL = "http://localhost:8000"
 
 st.set_page_config(
     page_title="AI Chatbot with RAG",
