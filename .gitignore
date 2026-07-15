@@ -1,0 +1,294 @@
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ============================================
+# Environment & Secrets
+# ============================================
+.env
+.env.local
+.env.*.local
+*.env
+*.env.local
+*.env.*.local
+
+# ============================================
+# IDE / Editor
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+*.code-workspace
+
+# ============================================
+# OS / System
+# ============================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.temp
+
+# ============================================
+# Database Files
+# ============================================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+chatbot.db
+*.db-shm
+*.db-wal
+
+# ============================================
+# Vector Database (ChromaDB)
+# ============================================
+chroma_db/
+chroma_db_*/
+*.chroma
+*.hnsw
+*.parquet
+*.arrow
+*.sqlite3
+
+# ============================================
+# Backend Specific
+# ============================================
+backend/__pycache__/
+backend/*.pyc
+backend/.env
+backend/.env.local
+backend/chroma_db/
+backend/uploads/
+backend/logs/
+backend/chatbot.db
+backend/*.db
+backend/*.sqlite
+backend/venv/
+backend/env/
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.hypothesis/
+backend/*.log
+
+# ============================================
+# Frontend Specific
+# ============================================
+frontend/__pycache__/
+frontend/*.pyc
+frontend/.env
+frontend/.env.local
+frontend/venv/
+frontend/env/
+frontend/.streamlit/secrets.toml
+frontend/*.log
+frontend/.pytest_cache/
+
+# ============================================
+# Docker
+# ============================================
+*.pid
+docker-compose.override.yml
+.dockerignore
+Dockerfile.*
+*.dockerignore
+
+# ============================================
+# Testing
+# ============================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+noxfile.py
+*.cover
+.hypothesis/
+.pytest_cache/
+*.pytest_cache/
+test_*.py
+*_test.py
+
+# ============================================
+# Logs & Temporary Files
+# ============================================
+logs/
+*.log
+*.tmp
+*.temp
+*.cache
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================
+# Jupyter Notebooks
+# ============================================
+.ipynb_checkpoints/
+*.ipynb
+*.ipynb_checkpoints/
+
+# ============================================
+# Package Managers
+# ============================================
+*.pyz
+*.pyi
+*.so
+*.dylib
+*.dll
+*.pyd
+
+# ============================================
+# Coverage Reports
+# ============================================
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# ============================================
+# Profiling
+# ============================================
+*.prof
+*.lprof
+
+# ============================================
+# Sphinx Documentation
+# ============================================
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# ============================================
+# macOS
+# ============================================
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# ============================================
+# Windows
+# ============================================
+*.exe
+*.dll
+*.so
+*.pyd
+*.pyc
+*.pyo
+*.pyw
+*.pdb
+*.manifest
+*.spec
+
+# ============================================
+# Linux
+# ============================================
+*.swp
+*.swo
+*~
+
+# ============================================
+# Terraform / IaC
+# ============================================
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ============================================
+# Secrets / Keys
+# ============================================
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.gpg
+*.asc
+secrets/
+*.secret
+credentials.json
+service-account.json
+
+# ============================================
+# Kubernetes / Helm
+# ============================================
+*.kubeconfig
+.helm/
+charts/*.tgz
+*.lock
+values.*.yaml
+
+# ============================================
+# Misc
+# ============================================
+*.bak
+*.backup
+*.orig
+*.rej
+*.patch
+*.diff
+*.patch
+*.rej
